@@ -1058,9 +1058,9 @@ test {
     };
     const doc = comptime pek.parse(
         \\body(
-        \\    {#eachp states}
+        \\    {#each states}
         \\    p("The US state '"{this.name}"' can be shortened to '"{this.abbr}"'.")
-        \\    /eachp/
+        \\    /each/
         \\)
     );
     try pek.compileInner(
