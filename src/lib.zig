@@ -42,18 +42,10 @@ pub fn compileInner(alloc: std.mem.Allocator, writer: anytype, comptime value: a
 
 pub const Writer = *nio.AllocatingWriter;
 
-fn do(alloc: std.mem.Allocator, writer: anytype, comptime value: astgen.Value, data: anytype, ctx: anytype, comptime opts: DoOptions) anyerror!void {
-    comptime var skipindent = false;
-    if (value == .element and comptime std.mem.eql(u8, value.element.name, "pre")) skipindent = true;
-    return doInner(alloc, writer, value, data, ctx, .{
-        .Ctx = opts.Ctx,
-        .indent = opts.indent,
-        .doindent = opts.doindent and !skipindent,
-        .doindent2 = opts.doindent,
-        .escaped = opts.escaped,
-    });
-}
-fn doInner(alloc: std.mem.Allocator, writer: anytype, comptime value: astgen.Value, data: anytype, ctx: anytype, comptime opts: DoOptions) anyerror!void {
+fn do(alloc: std.mem.Allocator, writer: anytype, comptime value: astgen.Value, data: anytype, ctx: anytype, comptime opts_: DoOptions) anyerror!void {
+    comptime var opts: DoOptions = opts_;
+    opts.doindent2 = opts.doindent;
+    if (comptime value == .element and std.mem.eql(u8, value.element.name, "pre")) opts.doindent = false;
     switch (comptime value) {
         .element => |v| {
             const hastext = comptime for (v.children) |x| {
