@@ -134,7 +134,7 @@ fn doInner(alloc: std.mem.Allocator, writer: anytype, comptime value: astgen.Val
                 try writer.print("{d}", .{x});
                 return;
             }
-            if (comptime isArrayOf(u8)(TO)) {
+            if (comptime extras.isArrayOf(u8)(TO)) {
                 if (repl.raw) return writer.writeAll(&x);
                 const s = std.mem.trim(u8, &x, "\n");
                 if (opts.escaped) try writeEscaped(s, writer);
@@ -548,16 +548,4 @@ fn doif(alloc: std.mem.Allocator, writer: anytype, comptime top: astgen.Value, c
     } else {
         try do(alloc, writer, bottom, data, ctx, opts);
     }
-}
-
-fn isArrayOf(comptime T: type) fn (type) bool {
-    const Closure = struct {
-        pub fn trait(comptime C: type) bool {
-            return switch (@typeInfo(C)) {
-                .array => |ti| ti.child == T,
-                else => false,
-            };
-        }
-    };
-    return Closure.trait;
 }
