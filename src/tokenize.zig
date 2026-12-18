@@ -31,7 +31,7 @@ pub fn do(comptime input: string, comptime symbols: []const u8) []const Token {
     var end = 0;
     var mode = 0;
 
-    @setEvalBranchQuota(1000000);
+    @setEvalBranchQuota(10000000);
     if (!@inComptime()) @compileError("must be at comptime!");
 
     inline for (input, 0..) |c, i| {
