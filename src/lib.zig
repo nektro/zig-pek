@@ -46,6 +46,7 @@ fn do(alloc: std.mem.Allocator, writer: anytype, comptime value: astgen.Value, d
     comptime var opts: DoOptions = opts_;
     opts.doindent2 = opts.doindent;
     if (comptime value == .element and std.mem.eql(u8, value.element.name, "pre")) opts.doindent = false;
+    if (comptime value == .element and std.mem.eql(u8, value.element.name, "textarea")) opts.doindent = false;
     switch (comptime value) {
         .element => |v| {
             const hastext = comptime for (v.children) |x| {
