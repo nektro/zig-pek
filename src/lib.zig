@@ -85,7 +85,7 @@ fn do(alloc: std.mem.Allocator, writer: anytype, comptime value: astgen.Value, d
             }
 
             if (v.children.len == 0) {
-                if (comptime contains(std.meta.fieldNames(HtmlVoidElement), v.name)) {
+                if (comptime voids.get(v.name) != null) {
                     try writer.writeAll(">");
                     if (opts.doindent2) try writer.writeAll("\n");
                 } else {
@@ -509,32 +509,6 @@ fn assertEqual(comptime a: usize, comptime b: usize) void {
     if (a != b) @compileError(nio.fmt.comptimePrint("{d} != {d}", .{ a, b }));
 }
 
-const HtmlVoidElement = enum {
-    area,
-    base,
-    br,
-    col,
-    embed,
-    hr,
-    img,
-    input,
-    link,
-    meta,
-    param,
-    source,
-    track,
-    wbr,
-};
-
-fn contains(haystack: []const string, needle: string) bool {
-    for (haystack) |v| {
-        if (std.mem.eql(u8, v, needle)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 fn doif(alloc: std.mem.Allocator, writer: anytype, comptime top: astgen.Value, comptime bottom: astgen.Value, data: anytype, ctx: anytype, comptime opts: DoOptions, flag2: bool) anyerror!void {
     if (flag2) {
         try do(alloc, writer, top, data, ctx, opts);
@@ -542,3 +516,20 @@ fn doif(alloc: std.mem.Allocator, writer: anytype, comptime top: astgen.Value, c
         try do(alloc, writer, bottom, data, ctx, opts);
     }
 }
+
+pub const voids = std.StaticStringMap(void).initComptime(.{
+    .{"area"},
+    .{"base"},
+    .{"br"},
+    .{"col"},
+    .{"embed"},
+    .{"hr"},
+    .{"img"},
+    .{"input"},
+    .{"link"},
+    .{"meta"},
+    .{"param"},
+    .{"source"},
+    .{"track"},
+    .{"wbr"},
+});
